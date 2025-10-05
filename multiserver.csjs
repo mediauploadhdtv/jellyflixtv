@@ -1,0 +1,71 @@
+plugin({
+  name: "MultiServer Plugin",
+  authors: ["TuNombre"],
+  version: "1.0.0",
+  description: "Plugin con PowVideo, DoodStream y StreamTape",
+  main: "index.js"
+});
+
+// ==================== POWVIDEO ====================
+registerExtractor({
+  domain: "powvideo.net",
+  async extract({ url, addSource }) {
+    const res = await fetch(url);
+    const html = await res.text();
+
+    const videoUrl = html.match(/sources:\s*\[\s*\{.*?file:\s*"(.*?)"/)?.[1];
+
+    if (videoUrl) {
+      addSource({
+        name: "PowVideo",
+        url: videoUrl,
+        quality: "HD",
+        format: "mp4",
+        isM3U8: videoUrl.endsWith(".m3u8")
+      });
+    }
+  }
+});
+
+// ==================== DOODSTREAM ====================
+registerExtractor({
+  domain: "doodstream.com",
+  async extract({ url, addSource }) {
+    const doc = await loadDocument(url);
+    const scriptContent = doc.select("script").map(e => e.text()).join("\n");
+
+    const match = scriptContent.match(/['"]?file['"]?\s*:\s*["'](https:\/\/.*?\.mp4.*?)["']/);
+
+    if (match) {
+      addSource({
+        name: "DoodStream",
+        url: match[1],
+        quality: "HD",
+        format: "mp4",
+        isM3U8: false
+      });
+    }
+  }
+});
+
+// ==================== STREAMTAPE ====================
+registerExtractor({
+  domain: "streamtape.com",
+  async extract({ url, addSource }) {
+    const res = await fetch(url);
+    const html = await res.text();
+
+    const match = html.match(/'robotlink'\s*,\s*'(.*?)'/);
+    if (match) {
+      const videoUrl = "https:" + match[1].replace(/\\\//g, "/");
+
+      addSource({
+        name: "StreamTape",
+        url: videoUrl,
+        quality: "HD",
+        format: "mp4",
+        isM3U8: false
+      });
+    }
+  }
+});

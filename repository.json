@@ -1,0 +1,12 @@
+{
+  "name": "MultiServer Plugin Repo",
+  "developer": "TuNombre",
+  "version": 1,
+  "plugins": [
+    {
+      "name": "MultiServer Plugin",
+      "version": "1.0.0",
+      "url": "https://tuusuario.github.io/tu-repo/MultiServer.csjs"
+    }
+  ]
+}
